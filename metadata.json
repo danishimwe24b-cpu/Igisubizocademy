@@ -1,0 +1,6 @@
+{
+  "name": "Igisubizo Academy",
+  "description": "School management system for Igisubizo Academy with student enrollment, teacher portal, monthly fee tracking (Dec 2026-Dec 2030), attendance, grades, and CAMIS report card printing.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

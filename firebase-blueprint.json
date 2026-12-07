@@ -1,0 +1,533 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Administrator identity record for role-based access control.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "createdAt"]
+    },
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Authenticated user role and linked teacher profile reference.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "role": { "type": "string", "enum": ["admin", "teacher"] },
+        "teacherId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "createdAt", "updatedAt"]
+    },
+    "SchoolConfig": {
+      "title": "SchoolConfig",
+      "description": "Igisubizo Academy institutional profile, academic year, and weekly goals.",
+      "type": "object",
+      "properties": {
+        "schoolName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "schoolCode": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "district": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 60 },
+        "headteacher": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "academicYear": { "type": "string", "minLength": 4, "maxLength": 20 },
+        "currentTerm": { "type": "string", "enum": ["Term 1", "Term 2", "Term 3"] },
+        "defaultMonthlyFee": { "type": "number" },
+        "weeklySchoolGoal": { "type": "string", "maxLength": 300 },
+        "weeklyGoalProgress": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["schoolName", "schoolCode", "district", "headteacher", "academicYear", "currentTerm", "defaultMonthlyFee", "weeklySchoolGoal", "weeklyGoalProgress", "updatedAt"]
+    },
+    "SchoolClass": {
+      "title": "SchoolClass",
+      "description": "Dynamic school class/section created by Administration (e.g. P1A, P1B).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "level": { "type": "string", "enum": ["Nursery", "Primary", "Secondary"] },
+        "section": { "type": "string", "maxLength": 20 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "level", "createdBy", "createdAt", "updatedAt"]
+    },
+    "SchoolSubject": {
+      "title": "SchoolSubject",
+      "description": "Dynamic school subject managed by Administration.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "code": { "type": "string", "maxLength": 20 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "createdBy", "createdAt", "updatedAt"]
+    },
+    "StaffPosition": {
+      "title": "StaffPosition",
+      "description": "Staff role/position title and assigned responsibilities.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "responsibilities": { "type": "string", "maxLength": 500 },
+        "permissions": { "type": "array" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "responsibilities", "permissions", "createdBy", "createdAt", "updatedAt"]
+    },
+    "StaffTask": {
+      "title": "StaffTask",
+      "description": "Admin-assigned task and progress tracker for staff.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 600 },
+        "assignedToTeacherId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "assignedToName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "assignedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "dueDate": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "priority": { "type": "string", "enum": ["Normal", "High"] },
+        "status": { "type": "string", "enum": ["Pending", "In Progress", "Completed"] },
+        "completionNotes": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "description", "assignedToTeacherId", "assignedToName", "assignedBy", "dueDate", "priority", "status", "createdAt", "updatedAt"]
+    },
+    "Teacher": {
+      "title": "Teacher",
+      "description": "Teacher/staff account with position, assigned classes, subjects, invite token, and weekly teaching goals.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "username": { "type": "string", "maxLength": 60 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "positionTitle": { "type": "string", "maxLength": 80 },
+        "responsibilities": { "type": "array" },
+        "assignedClasses": { "type": "array", "description": "Assigned class codes (max 30)." },
+        "assignedSubjects": { "type": "array", "description": "Assigned subjects (max 20)." },
+        "weeklyGoal": { "type": "string", "maxLength": 240 },
+        "weeklyGoalProgress": { "type": "number" },
+        "inviteToken": { "type": "string", "maxLength": 64 },
+        "accessPin": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["active", "inactive"] },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "fullName", "email", "assignedClasses", "assignedSubjects", "weeklyGoal", "weeklyGoalProgress", "status", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Student": {
+      "title": "Student",
+      "description": "Enrolled or dropped-out student profile.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "uniqueIdentifier": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "className": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "gender": { "type": "string", "enum": ["M", "F"] },
+        "parentName": { "type": "string", "maxLength": 120 },
+        "parentPhone": { "type": "string", "maxLength": 60 },
+        "parentEmail": { "type": "string", "maxLength": 160 },
+        "monthlyFee": { "type": "number" },
+        "registeredMonth": { "type": "string", "pattern": "^20[2-3][0-9]-(0[1-9]|1[0-2])$" },
+        "status": { "type": "string", "enum": ["active", "inactive"] },
+        "dropoutReason": { "type": "string", "maxLength": 240 },
+        "dropoutDate": { "type": "string", "maxLength": 20 },
+        "reactivatedDate": { "type": "string", "maxLength": 20 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "fullName", "uniqueIdentifier", "className", "gender", "monthlyFee", "registeredMonth", "status", "createdBy", "createdAt", "updatedAt"]
+    },
+    "TimetableSlot": {
+      "title": "TimetableSlot",
+      "description": "Weekly class and teacher schedule slot.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "dayOfWeek": { "type": "string", "enum": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"] },
+        "startTime": { "type": "string", "minLength": 4, "maxLength": 10 },
+        "endTime": { "type": "string", "minLength": 4, "maxLength": 10 },
+        "className": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "subject": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "teacherId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "teacherName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "room": { "type": "string", "maxLength": 40 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "dayOfWeek", "startTime", "endTime", "className", "subject", "teacherId", "teacherName", "createdBy", "createdAt", "updatedAt"]
+    },
+    "LessonPlan": {
+      "title": "LessonPlan",
+      "description": "Weekly lesson plan created by a teacher and reviewed by administration.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "teacherId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "teacherName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "className": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "subject": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "weekStartDate": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "unitTitle": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "objectives": { "type": "string", "maxLength": 600 },
+        "activities": { "type": "string", "maxLength": 800 },
+        "materialsNeeded": { "type": "string", "maxLength": 300 },
+        "status": { "type": "string", "enum": ["Draft", "Submitted", "Approved"] },
+        "recordedByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "teacherId", "teacherName", "className", "subject", "weekStartDate", "unitTitle", "objectives", "activities", "status", "recordedByUid", "createdAt", "updatedAt"]
+    },
+    "LearningMaterial": {
+      "title": "LearningMaterial",
+      "description": "Books and learning materials stored online or in Google Drive (igisubizoacademy@gmail.com).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 300 },
+        "subject": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "className": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "materialType": { "type": "string", "enum": ["Textbook", "Notes", "Worksheet", "Online Link"] },
+        "storageType": { "type": "string", "enum": ["Google Drive", "External Link"] },
+        "fileUrl": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "driveFileId": { "type": "string", "maxLength": 128 },
+        "fileName": { "type": "string", "maxLength": 160 },
+        "fileSizeLabel": { "type": "string", "maxLength": 40 },
+        "driveAccount": { "type": "string", "maxLength": 160 },
+        "uploadedByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "uploadedByName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "subject", "className", "materialType", "storageType", "fileUrl", "uploadedByUid", "uploadedByName", "createdAt", "updatedAt"]
+    },
+    "PasswordResetRequest": {
+      "title": "PasswordResetRequest",
+      "description": "Teacher login credential or password reset request managed by administration.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "teacherId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "teacherName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "teacherEmail": { "type": "string", "format": "email", "maxLength": 160 },
+        "reason": { "type": "string", "maxLength": 240 },
+        "status": { "type": "string", "enum": ["Pending", "Resolved"] },
+        "requestedByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "teacherId", "teacherName", "teacherEmail", "status", "requestedByUid", "createdAt", "updatedAt"]
+    },
+    "TeacherAttendance": {
+      "title": "TeacherAttendance",
+      "description": "Automatic timestamped teacher check-in and check-out record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "teacherId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "teacherName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "date": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "checkInTime": { "type": "string", "minLength": 5, "maxLength": 20 },
+        "checkOutTime": { "type": "string", "maxLength": 20 },
+        "status": { "type": "string", "enum": ["Present", "Late"] },
+        "note": { "type": "string", "maxLength": 240 },
+        "recordedByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "teacherId", "teacherName", "date", "checkInTime", "status", "recordedByUid", "createdAt", "updatedAt"]
+    },
+    "StudentAttendance": {
+      "title": "StudentAttendance",
+      "description": "Daily student attendance entry per class.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "studentName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "className": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "date": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "monthKey": { "type": "string", "minLength": 7, "maxLength": 7 },
+        "status": { "type": "string", "enum": ["Present", "Absent", "Late"] },
+        "teacherId": { "type": "string", "maxLength": 128 },
+        "recordedByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "studentId", "studentName", "className", "date", "monthKey", "status", "recordedByUid", "createdAt", "updatedAt"]
+    },
+    "SubjectConfig": {
+      "title": "SubjectConfig",
+      "description": "Maximum assessment marks and syllabus unit coverage per class, subject, and term.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "className": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "subject": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "term": { "type": "string", "enum": ["Term 1", "Term 2", "Term 3"] },
+        "euMax": { "type": "number" },
+        "paMax": { "type": "number" },
+        "etMax": { "type": "number" },
+        "totalUnits": { "type": "number" },
+        "unitsCovered": { "type": "number" },
+        "updatedByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "className", "subject", "term", "euMax", "paMax", "etMax", "totalUnits", "unitsCovered", "updatedByUid", "createdAt", "updatedAt"]
+    },
+    "GradeRecord": {
+      "title": "GradeRecord",
+      "description": "Student assessment scores per subject and term.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "studentName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "className": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "subject": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "term": { "type": "string", "enum": ["Term 1", "Term 2", "Term 3"] },
+        "euScore": { "type": "number" },
+        "paScore": { "type": "number" },
+        "etScore": { "type": "number" },
+        "recordedByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "studentId", "studentName", "className", "subject", "term", "euScore", "paScore", "etScore", "recordedByUid", "createdAt", "updatedAt"]
+    },
+    "PaymentRecord": {
+      "title": "PaymentRecord",
+      "description": "Monthly school fee payment (enforces one payment per student per month, supports combined parent receipts).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "studentName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "className": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "monthKey": { "type": "string", "pattern": "^20[2-3][0-9]-(0[1-9]|1[0-2])$" },
+        "amount": { "type": "number" },
+        "paidDate": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "paidMonthKey": { "type": "string", "pattern": "^20[2-3][0-9]-(0[1-9]|1[0-2])$" },
+        "isLatePayment": { "type": "boolean" },
+        "paymentMethod": { "type": "string", "enum": ["Cash", "Mobile Money", "Bank Transfer"] },
+        "receiptNo": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "parentName": { "type": "string", "maxLength": 120 },
+        "parentReceiptNo": { "type": "string", "maxLength": 40 },
+        "recordedByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "studentId", "studentName", "className", "monthKey", "amount", "paidDate", "paidMonthKey", "isLatePayment", "paymentMethod", "receiptNo", "recordedByUid", "createdAt", "updatedAt"]
+    },
+    "ExpenseRecord": {
+      "title": "ExpenseRecord",
+      "description": "Monthly school operational expense.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "category": { "type": "string", "enum": ["Salaries", "Utilities", "Supplies", "Maintenance", "Meals", "Other"] },
+        "amount": { "type": "number" },
+        "monthKey": { "type": "string", "pattern": "^20[2-3][0-9]-(0[1-9]|1[0-2])$" },
+        "expenseDate": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "notes": { "type": "string", "maxLength": 240 },
+        "recordedByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "category", "amount", "monthKey", "expenseDate", "recordedByUid", "createdAt", "updatedAt"]
+    },
+    "ReportMeta": {
+      "title": "ReportMeta",
+      "description": "Conduct, teacher comments, and annual decision per student for CAMIS report cards.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "academicYear": { "type": "string", "minLength": 4, "maxLength": 20 },
+        "term1Conduct": { "type": "number" },
+        "term2Conduct": { "type": "number" },
+        "term1Comment": { "type": "string", "maxLength": 160 },
+        "term2Comment": { "type": "string", "maxLength": 160 },
+        "annualComment": { "type": "string", "maxLength": 160 },
+        "finalDecision": { "type": "string", "enum": ["Promoted", "Repeat", "Pending"] },
+        "updatedByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "studentId", "academicYear", "term1Conduct", "term2Conduct", "finalDecision", "updatedByUid", "createdAt", "updatedAt"]
+    },
+    "WeeklyStaffReport": {
+      "title": "WeeklyStaffReport",
+      "description": "Weekly report submitted by teachers/staff for Admin review and AI summarization.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "teacherId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "teacherName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "positionTitle": { "type": "string", "maxLength": 80 },
+        "weekStartDate": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "accomplishments": { "type": "string", "maxLength": 1500 },
+        "challenges": { "type": "string", "maxLength": 800 },
+        "nextWeekPlan": { "type": "string", "maxLength": 1000 },
+        "attendanceHighlight": { "type": "string", "maxLength": 400 },
+        "submittedAt": { "type": "string", "maxLength": 40 },
+        "recordedByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "teacherId", "teacherName", "weekStartDate", "accomplishments", "nextWeekPlan", "submittedAt", "recordedByUid", "createdAt", "updatedAt"]
+    },
+    "AiGeneralReport": {
+      "title": "AiGeneralReport",
+      "description": "AI-generated executive general report synthesizing all staff weekly reports.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "weekLabel": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "summaryText": { "type": "string", "maxLength": 12000 },
+        "reportCount": { "type": "number" },
+        "generatedBy": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "generatedAt": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "weekLabel", "summaryText", "reportCount", "generatedBy", "generatedAt", "createdAt", "updatedAt"]
+    },
+    "SavingsTransaction": {
+      "title": "SavingsTransaction",
+      "description": "General School Savings Room ledger (5% monthly allocation, deposits, withdrawals).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "monthKey": { "type": "string", "pattern": "^20[2-3][0-9]-(0[1-9]|1[0-2])$" },
+        "txType": { "type": "string", "enum": ["Auto 5% Allocation", "Deposit", "Withdrawal"] },
+        "amount": { "type": "number" },
+        "txDate": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "referenceNo": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "notes": { "type": "string", "maxLength": 300 },
+        "recordedByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "monthKey", "txType", "amount", "txDate", "referenceNo", "recordedByUid", "createdAt", "updatedAt"]
+    },
+    "FounderTransaction": {
+      "title": "FounderTransaction",
+      "description": "Founder payout and transaction ledger for Dan and Co-Founder Shyaka.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "monthKey": { "type": "string", "pattern": "^20[2-3][0-9]-(0[1-9]|1[0-2])$" },
+        "founder": { "type": "string", "enum": ["Dan", "Shyaka"] },
+        "txType": { "type": "string", "enum": ["Profit Distribution", "Advance", "Reimbursement"] },
+        "amount": { "type": "number" },
+        "txDate": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "paymentMethod": { "type": "string", "enum": ["Cash", "Mobile Money", "Bank Transfer"] },
+        "referenceNo": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "notes": { "type": "string", "maxLength": 300 },
+        "recordedByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "monthKey", "founder", "txType", "amount", "txDate", "paymentMethod", "referenceNo", "recordedByUid", "createdAt", "updatedAt"]
+    },
+    "ConductRecord": {
+      "title": "ConductRecord",
+      "description": "Student conduct and discipline log linked to CAMIS conduct marks.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "studentName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "className": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "term": { "type": "string", "enum": ["Term 1", "Term 2", "Term 3"] },
+        "category": { "type": "string", "enum": ["Commendation", "Discipline", "Counseling"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "notes": { "type": "string", "maxLength": 500 },
+        "pointsDelta": { "type": "number" },
+        "recordDate": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "recordedByName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "recordedByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "studentId", "studentName", "className", "term", "category", "title", "notes", "pointsDelta", "recordDate", "recordedByName", "recordedByUid", "createdAt", "updatedAt"]
+    },
+    "SuccessStory": {
+      "title": "SuccessStory",
+      "description": "AI-authored student and school success stories.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentId": { "type": "string", "maxLength": 128 },
+        "studentName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "className": { "type": "string", "maxLength": 30 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "storyText": { "type": "string", "maxLength": 8000 },
+        "highlights": { "type": "string", "maxLength": 600 },
+        "tone": { "type": "string", "maxLength": 80 },
+        "generatedAt": { "type": "string", "maxLength": 40 },
+        "recordedByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "studentName", "title", "storyText", "tone", "generatedAt", "recordedByUid", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminId}": { "schema": { "$ref": "#/entities/AdminUser" }, "description": "Administrator registry." },
+    "/users/{userId}": { "schema": { "$ref": "#/entities/UserAccount" }, "description": "Authenticated user role bindings." },
+    "/schoolConfig/{configId}": { "schema": { "$ref": "#/entities/SchoolConfig" }, "description": "School settings and weekly goals." },
+    "/schoolClasses/{classId}": { "schema": { "$ref": "#/entities/SchoolClass" }, "description": "Dynamic classes configured by Administration." },
+    "/schoolSubjects/{subjectId}": { "schema": { "$ref": "#/entities/SchoolSubject" }, "description": "Dynamic subjects configured by Administration." },
+    "/staffPositions/{positionId}": { "schema": { "$ref": "#/entities/StaffPosition" }, "description": "Staff roles and responsibilities." },
+    "/staffTasks/{taskId}": { "schema": { "$ref": "#/entities/StaffTask" }, "description": "Admin-assigned tasks and progress." },
+    "/teachers/{teacherId}": { "schema": { "$ref": "#/entities/Teacher" }, "description": "Teacher/staff accounts and goals." },
+    "/students/{studentId}": { "schema": { "$ref": "#/entities/Student" }, "description": "Active and dropped-out student records." },
+    "/timetables/{slotId}": { "schema": { "$ref": "#/entities/TimetableSlot" }, "description": "Weekly timetable schedule slots." },
+    "/lessonPlans/{planId}": { "schema": { "$ref": "#/entities/LessonPlan" }, "description": "Weekly teacher lesson plans." },
+    "/learningMaterials/{materialId}": { "schema": { "$ref": "#/entities/LearningMaterial" }, "description": "Google Drive and online learning materials." },
+    "/passwordResetRequests/{requestId}": { "schema": { "$ref": "#/entities/PasswordResetRequest" }, "description": "Credential reset requests." },
+    "/teacherAttendance/{recordId}": { "schema": { "$ref": "#/entities/TeacherAttendance" }, "description": "Teacher attendance records." },
+    "/studentAttendance/{recordId}": { "schema": { "$ref": "#/entities/StudentAttendance" }, "description": "Student daily attendance logs." },
+    "/subjectConfigs/{configId}": { "schema": { "$ref": "#/entities/SubjectConfig" }, "description": "Subject max marks and unit coverage." },
+    "/grades/{gradeId}": { "schema": { "$ref": "#/entities/GradeRecord" }, "description": "Student subject assessment scores." },
+    "/payments/{paymentId}": { "schema": { "$ref": "#/entities/PaymentRecord" }, "description": "Monthly student fee payments." },
+    "/expenses/{expenseId}": { "schema": { "$ref": "#/entities/ExpenseRecord" }, "description": "Monthly school operational expenses." },
+    "/reportMeta/{metaId}": { "schema": { "$ref": "#/entities/ReportMeta" }, "description": "CAMIS conduct, remarks, and final decision." },
+    "/weeklyReports/{reportId}": { "schema": { "$ref": "#/entities/WeeklyStaffReport" }, "description": "Weekly reports from teachers and staff." },
+    "/aiGeneralReports/{reportId}": { "schema": { "$ref": "#/entities/AiGeneralReport" }, "description": "AI executive general reports." },
+    "/savingsTransactions/{txId}": { "schema": { "$ref": "#/entities/SavingsTransaction" }, "description": "5% General Savings Room ledger." },
+    "/founderTransactions/{txId}": { "schema": { "$ref": "#/entities/FounderTransaction" }, "description": "Dan and Co-Founder Shyaka payout ledger." },
+    "/conductRecords/{recordId}": { "schema": { "$ref": "#/entities/ConductRecord" }, "description": "Student conduct and discipline log." },
+    "/successStories/{storyId}": { "schema": { "$ref": "#/entities/SuccessStory" }, "description": "AI-generated success stories." }
+  }
+}

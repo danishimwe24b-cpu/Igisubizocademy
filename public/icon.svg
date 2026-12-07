@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#0F3D2E"/>
+  <path d="M128 176c48-16 96-16 128 8 32-24 80-24 128-8v176c-48-16-96-16-128 8-32-24-80-24-128-8V176z" fill="#FFFFFF" opacity="0.96"/>
+  <path d="M256 128c-16 32-28 52-28 72 0 18 12 30 28 30s28-12 28-30c0-20-12-40-28-72z" fill="#F59E0B"/>
+  <rect x="242" y="230" width="28" height="76" rx="8" fill="#78350F"/>
+  <rect x="136" y="376" width="240" height="44" rx="10" fill="#16A34A"/>
+  <text x="256" y="405" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="24" fill="#FEF08A">IGISUBIZO</text>
+</svg>
